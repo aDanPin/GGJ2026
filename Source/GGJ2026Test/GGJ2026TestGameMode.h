@@ -35,6 +35,15 @@ struct FRelationMatrix
 		for (int32 i = 0; i < 4; ++i)
 			if (i != From)
 				At(i, From) += At(i, To);
+
+		Normilize();
+	}
+
+	void Normilize() {
+		for (int32 i = 0; i < 16; ++i) {
+			if(Relations[i] < -1)  Relations[i] = -1 ;
+			if(Relations[i] > 1)  Relations[i] = 1 ;
+		}
 	}
 };
 
