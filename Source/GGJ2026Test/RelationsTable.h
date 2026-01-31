@@ -23,4 +23,11 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+	void CreatePlates();
+	void ColorTable();
+	TArray<class UStaticMeshComponent*> _plates;
+	TArray<class UMaterialInstanceDynamic*> _dynMats;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Relations")
+	class UMaterialInterface* _plateMaterial;
 };
