@@ -69,9 +69,14 @@ public:
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int OwnMaskId;
 
 	UFUNCTION(BlueprintCallable, Category = Mask)
 	void SwitchMask(int Index);
+
+	void GetMask(int maskId);
+	int GetOwnMaskId();
 
 private:
 	void FillMaskHolder();

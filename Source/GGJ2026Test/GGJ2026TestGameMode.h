@@ -6,6 +6,38 @@
 #include "GameFramework/GameModeBase.h"
 #include "GGJ2026TestGameMode.generated.h"
 
+USTRUCT(BlueprintType)
+struct FRelationMatrix
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 Relations[16];
+
+	int32& At(int32 i, int32 j) { return Relations[i * 4 + j]; }
+
+	void FillRandom()
+	{
+		for (int32 i = 0; i < 16; ++i)
+			Relations[i] = FMath::RandRange(0, 2) - 1;
+	}
+	void OnPass(int32 From, int32 To)
+	{
+		if(From <= -1 || From >= 4)
+		{
+			return;
+		}
+		if(To <= -1 || To >= 4)
+		{
+			return;
+		}
+
+		for (int32 i = 0; i < 4; ++i)
+			if (i != From)
+				At(i, From) += At(i, To);
+	}
+};
+
 UCLASS(minimalapi)
 class AGGJ2026TestGameMode : public AGameModeBase
 {
@@ -13,6 +45,8 @@ class AGGJ2026TestGameMode : public AGameModeBase
 
 public:
 	AGGJ2026TestGameMode();
+
+	FRelationMatrix Relations;
 };
 
 

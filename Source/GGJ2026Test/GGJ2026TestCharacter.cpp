@@ -144,3 +144,18 @@ void AGGJ2026TestCharacter::FillMaskHolder()
 			_maskMeshes.Add(mesh);
 	}
 }
+
+void AGGJ2026TestCharacter::GetMask(int maskId)
+{
+	if (maskId >= -1 && maskId < _maskMeshes.Num())
+	{
+		SwitchMask(maskId);
+		OwnMaskId = maskId;
+	}
+}
+
+int AGGJ2026TestCharacter::GetOwnMaskId()
+{
+	return OwnMaskId;
+}
+
