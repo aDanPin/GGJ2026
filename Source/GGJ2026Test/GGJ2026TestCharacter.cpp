@@ -3,6 +3,7 @@
 #include "GGJ2026TestCharacter.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -41,11 +42,13 @@ AGGJ2026TestCharacter::AGGJ2026TestCharacter()
 	CameraBoom->SetupAttachment(RootComponent);
 	CameraBoom->TargetArmLength = 400.0f; // The camera follows at this distance behind the character	
 	CameraBoom->bUsePawnControlRotation = true; // Rotate the arm based on the controller
+	CameraBoom->SetRelativeLocation(FVector(0.f, 0.f, 400.f));
 
 	// Create a follow camera
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName); // Attach the camera to the end of the boom and let the boom adjust to match the controller orientation
 	FollowCamera->bUsePawnControlRotation = false; // Camera does not rotate relative to arm
+	FollowCamera->SetRelativeRotation(FRotator(-45.f, 0.f, 0.f)); // Set the camera rotation to -45 degrees
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -64,6 +67,9 @@ void AGGJ2026TestCharacter::BeginPlay()
 			Subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
 	}
+
+	FillMaskHolder();
+	SwitchMask(-1);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -81,9 +87,10 @@ void AGGJ2026TestCharacter::SetupPlayerInputComponent(class UInputComponent* Pla
 		//Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AGGJ2026TestCharacter::Move);
 
-		//Looking
-		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AGGJ2026TestCharacter::Look);
-
+		EnhancedInputComponent->BindAction(InputOne, ETriggerEvent::Triggered, this, &AGGJ2026TestCharacter::OnInputOne);
+		EnhancedInputComponent->BindAction(InputTwo, ETriggerEvent::Triggered, this, &AGGJ2026TestCharacter::OnInputTwo);
+		EnhancedInputComponent->BindAction(InputThree, ETriggerEvent::Triggered, this, &AGGJ2026TestCharacter::OnInputThree);
+		EnhancedInputComponent->BindAction(InputFour, ETriggerEvent::Triggered, this, &AGGJ2026TestCharacter::OnInputFour);
 	}
 
 }
@@ -95,35 +102,45 @@ void AGGJ2026TestCharacter::Move(const FInputActionValue& Value)
 
 	if (Controller != nullptr)
 	{
+
 		// find out which way is forward
 		const FRotator Rotation = Controller->GetControlRotation();
 		const FRotator YawRotation(0, Rotation.Yaw, 0);
 
 		// get forward vector
-		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		const FVector ForwardDirection = FVector::ForwardVector;
 	
 		// get right vector 
-		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		const FVector RightDirection = FVector::RightVector;
 
-		// add movement 
+		// add movement 		
 		AddMovementInput(ForwardDirection, MovementVector.Y);
 		AddMovementInput(RightDirection, MovementVector.X);
 	}
 }
 
-void AGGJ2026TestCharacter::Look(const FInputActionValue& Value)
-{
-	// input is a Vector2D
-	FVector2D LookAxisVector = Value.Get<FVector2D>();
+void AGGJ2026TestCharacter::OnInputOne(const FInputActionValue&) { SwitchMask(0); }
+void AGGJ2026TestCharacter::OnInputTwo(const FInputActionValue&) { SwitchMask(1); }
+void AGGJ2026TestCharacter::OnInputThree(const FInputActionValue&) { SwitchMask(2); }
+void AGGJ2026TestCharacter::OnInputFour(const FInputActionValue&) { SwitchMask(3); }
 
-	if (Controller != nullptr)
+void AGGJ2026TestCharacter::SwitchMask(int Index)
+{
+	for (int i = 0; i < _maskMeshes.Num(); ++i)
 	{
-		// add yaw and pitch input to controller
-		AddControllerYawInput(LookAxisVector.X);
-		AddControllerPitchInput(LookAxisVector.Y);
+		if (UStaticMeshComponent* M = _maskMeshes[i])
+			M->SetVisibility(i == Index);
 	}
 }
 
-
-
-
+void AGGJ2026TestCharacter::FillMaskHolder()
+{
+	_maskMeshes.Empty();
+	TArray<UStaticMeshComponent*> meshComps;
+	GetComponents(meshComps);
+	for (UStaticMeshComponent* mesh : meshComps)
+	{
+		if (mesh && mesh->GetName().Contains(TEXT("Mask")))
+			_maskMeshes.Add(mesh);
+	}
+}

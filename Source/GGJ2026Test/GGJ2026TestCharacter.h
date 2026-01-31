@@ -33,9 +33,15 @@ class AGGJ2026TestCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	class UInputAction* MoveAction;
 
-	/** Look Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
-	class UInputAction* LookAction;
+	class UInputAction* InputOne;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	class UInputAction* InputTwo;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	class UInputAction* InputThree;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	class UInputAction* InputFour;
+
 
 public:
 	AGGJ2026TestCharacter();
@@ -45,10 +51,10 @@ protected:
 
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
-
-	/** Called for looking input */
-	void Look(const FInputActionValue& Value);
-			
+	void OnInputOne(const FInputActionValue& Value);
+	void OnInputTwo(const FInputActionValue& Value);
+	void OnInputThree(const FInputActionValue& Value);
+	void OnInputFour(const FInputActionValue& Value);
 
 protected:
 	// APawn interface
@@ -62,5 +68,14 @@ public:
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+
+	UFUNCTION(BlueprintCallable, Category = Mask)
+	void SwitchMask(int Index);
+
+private:
+	void FillMaskHolder();
+	TArray<class UStaticMeshComponent*> _maskMeshes;
+
 };
 
