@@ -30,7 +30,6 @@ public:
 	void GetMask(int maskId);
 	int GetOwnMaskId();
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	int OwnMaskId;
-
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mask Id")
+	int32 OwnMaskId;
 };
