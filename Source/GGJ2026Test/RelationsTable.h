@@ -30,4 +30,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Relations")
 	class UMaterialInterface* _plateMaterial;
+
+private:
+	int32 _cashRelations[16];
 };

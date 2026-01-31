@@ -29,7 +29,7 @@ void ARelationsTable::BeginPlay()
 void ARelationsTable::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
+	ColorTable();
 }
 
 void ARelationsTable::CreatePlates() {
@@ -54,17 +54,19 @@ void ARelationsTable::ColorTable()
 {
 	AGGJ2026TestGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGGJ2026TestGameMode>() : nullptr;
 	if (!GM || _plates.Num() != 16) return;
-	int32 Relations[16];
-	FMemory::Memcpy(Relations, GM->Relations.Relations, sizeof(Relations));
+	int32 relations[16];
+	FMemory::Memcpy(relations, GM->Relations.Relations, sizeof(relations));
 	for (int i = 0; i < 16; ++i)
 	{
+		if(relations[i] == _cashRelations[i]) continue; 
+		
 		int Row = i / 4, Col = i % 4;
 		if (Row == Col) {
 			_plates[i]->CreateDynamicMaterialInstance(0)->SetScalarParameterValue(FName("Opacity"), 0.0f);
 			continue;
 		}
 
-		switch (Relations[i])
+		switch (relations[i])
 		{
 			case -1:
 				_plates[i]->CreateDynamicMaterialInstance(0)->SetVectorParameterValue(FName("Color"), FLinearColor::Red);
@@ -80,5 +82,5 @@ void ARelationsTable::ColorTable()
 				break;
 		}
 	}
-	
+	FMemory::Memcpy(_cashRelations, relations, sizeof(relations));
 }

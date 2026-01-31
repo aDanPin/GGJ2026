@@ -36,6 +36,11 @@ void ASettlement::HandleOverlap(UPrimitiveComponent* OverlappedComponent, AActor
 	{
 		GetMask(character->GetOwnMaskId());
 		character->GetMask(GetOwnMaskId());
+
+		
+		if (AGGJ2026TestGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGGJ2026TestGameMode>() : nullptr) {
+			GM->Relations.OnPass(character->GetOwnMaskId(), GetOwnMaskId());
+		}
 	}
 }
 
