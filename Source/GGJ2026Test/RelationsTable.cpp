@@ -5,6 +5,8 @@
 #include "GGJ2026TestGameMode.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
+#include "Particles/ParticleSystemComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInterface.h"
@@ -21,6 +23,7 @@ ARelationsTable::ARelationsTable()
 void ARelationsTable::BeginPlay()
 {
 	Super::BeginPlay();
+	TurnOffSelebration();
 	CreatePlates();
 	ColorTable();
 }
@@ -83,4 +86,43 @@ void ARelationsTable::ColorTable()
 		}
 	}
 	FMemory::Memcpy(_cashRelations, relations, sizeof(relations));
+
+	if (CheckSelebration()) {
+		TurnOnSelebration();
+	}
+}
+
+void ARelationsTable::TurnOnSelebration()
+{
+	TArray<UParticleSystemComponent*> Particles;
+	GetComponents<UParticleSystemComponent>(Particles);
+	for (UParticleSystemComponent* P : Particles) P->SetVisibility(true);
+
+	TArray<UPointLightComponent*> Lights;
+	GetComponents<UPointLightComponent>(Lights);
+	for (UPointLightComponent* L : Lights) L->SetVisibility(true);
+}
+
+void ARelationsTable::TurnOffSelebration()
+{
+	TArray<UParticleSystemComponent*> Particles;
+	GetComponents<UParticleSystemComponent>(Particles);
+	for (UParticleSystemComponent* P : Particles) P->SetVisibility(false);
+
+	TArray<UPointLightComponent*> Lights;
+	GetComponents<UPointLightComponent>(Lights);
+	for (UPointLightComponent* L : Lights) L->SetVisibility(false);
+}
+
+bool ARelationsTable::CheckSelebration()
+{
+	for (int i = 0; i < 16; ++i) {
+		int Row = i / 4, Col = i % 4;
+		if (Row == Col) continue;
+		if (_cashRelations[i] != 1) {
+			return false;
+		}
+	}
+
+	return true;
 }

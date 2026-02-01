@@ -27,15 +27,13 @@ struct FRelationMatrix
 		if(To <= -1 || To >= 4) { return; }
 
 		for (int32 i = 0; i < 4; ++i) {
+			if (i == From) { continue; }
 			if (i == To) {
 				At(i, From) += 1; 
 				continue;
 			}
 			
-			if (i != From)
-			{
-				At(i, From) += At(i, To);
-			}
+			At(i, From) += At(i, To) - 1;
 		}
 
 		Normilize();

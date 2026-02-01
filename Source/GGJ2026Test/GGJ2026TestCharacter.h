@@ -42,6 +42,8 @@ class AGGJ2026TestCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	class UInputAction* InputFour;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	int OwnMaskId;
 
 public:
 	AGGJ2026TestCharacter();
@@ -69,8 +71,6 @@ public:
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	int OwnMaskId;
 
 	UFUNCTION(BlueprintCallable, Category = Mask)
 	void SwitchMask(int Index);

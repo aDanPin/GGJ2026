@@ -25,6 +25,8 @@ public:
 
 	void CreatePlates();
 	void ColorTable();
+	void TurnOnSelebration();
+	void TurnOffSelebration();
 	TArray<class UStaticMeshComponent*> _plates;
 	TArray<class UMaterialInstanceDynamic*> _dynMats;
 
@@ -33,4 +35,5 @@ public:
 
 private:
 	int32 _cashRelations[16];
+	bool CheckSelebration();
 };
