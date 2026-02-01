@@ -126,11 +126,22 @@ void AGGJ2026TestCharacter::OnInputFour(const FInputActionValue&) { SwitchMask(3
 
 void AGGJ2026TestCharacter::SwitchMask(int Index)
 {
-	for (int i = 0; i < _maskMeshes.Num(); ++i)
-	{
-		if (UStaticMeshComponent* M = _maskMeshes[i])
-			M->SetVisibility(i == Index);
+
+	if (Index == -1) {
+		for (int i = 0; i < _maskMeshes.Num(); ++i)
+		{
+			if (UStaticMeshComponent* M = _maskMeshes[i])
+				M->SetVisibility(false);
+		}
 	}
+	else {
+		for (int i = 0; i < _maskMeshes.Num(); ++i)
+		{
+			if (UStaticMeshComponent* M = _maskMeshes[i])
+				M->SetVisibility(i == Index);
+		}
+	}
+	OwnMaskId = Index;
 }
 
 void AGGJ2026TestCharacter::FillMaskHolder()

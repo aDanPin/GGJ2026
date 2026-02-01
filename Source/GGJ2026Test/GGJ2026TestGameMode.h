@@ -23,18 +23,20 @@ struct FRelationMatrix
 	}
 	void OnPass(int32 From, int32 To)
 	{
-		if(From <= -1 || From >= 4)
-		{
-			return;
-		}
-		if(To <= -1 || To >= 4)
-		{
-			return;
-		}
+		if(From <= -1 || From >= 4) { return; }
+		if(To <= -1 || To >= 4) { return; }
 
-		for (int32 i = 0; i < 4; ++i)
+		for (int32 i = 0; i < 4; ++i) {
+			if (i == To) {
+				At(i, From) += 1; 
+				continue;
+			}
+			
 			if (i != From)
+			{
 				At(i, From) += At(i, To);
+			}
+		}
 
 		Normilize();
 	}
