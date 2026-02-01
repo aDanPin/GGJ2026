@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Components/SphereComponent.h"
+#include "GGJ2026TestCharacter.h"
 #include "Settlement.generated.h"
 
 UCLASS()
@@ -30,7 +31,17 @@ public:
 
 	void GetMask(int maskId);
 	int GetOwnMaskId();
+	FVector GetRandomFriendLocation();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mask Id")
 	int32 OwnMaskId;
+
+	UPROPERTY(EditAnywhere, Category = "Courier")
+	TSubclassOf<AGGJ2026TestCharacter> CourierClass;
+
+	void SpawnCourier();
+
+private:
+	int32 _cashRelations[16];
+	FTimerHandle _courierTimer;
 };

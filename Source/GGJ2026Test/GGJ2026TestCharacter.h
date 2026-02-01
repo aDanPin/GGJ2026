@@ -77,6 +77,7 @@ public:
 
 	void GetMask(int maskId);
 	int GetOwnMaskId();
+	void MoveTo(FVector WorldLocation);
 
 private:
 	void FillMaskHolder();

@@ -10,6 +10,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "AIController.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -118,6 +119,18 @@ void AGGJ2026TestCharacter::Move(const FInputActionValue& Value)
 		AddMovementInput(RightDirection, MovementVector.X);
 	}
 }
+
+void AGGJ2026TestCharacter::MoveTo(FVector WorldLocation)
+{
+	AIControllerClass = AAIController::StaticClass();
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+
+	if (AAIController* AICtrl = Cast<AAIController>(GetController()))
+	{
+		AICtrl->MoveToLocation(WorldLocation, 100.f);
+	}
+}
+
 
 void AGGJ2026TestCharacter::OnInputOne(const FInputActionValue&) { SwitchMask(0); }
 void AGGJ2026TestCharacter::OnInputTwo(const FInputActionValue&) { SwitchMask(1); }

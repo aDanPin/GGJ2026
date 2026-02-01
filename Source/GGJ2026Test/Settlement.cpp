@@ -2,17 +2,17 @@
 
 
 #include "Settlement.h"
+#include "Courier.h"
 #include "GGJ2026TestCharacter.h"
 #include "GGJ2026TestGameMode.h"
 #include "EngineUtils.h"
 #include "DrawDebugHelpers.h"
+#include "TimerManager.h"
 
 // Sets default values
 ASettlement::ASettlement()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
-
+ 	PrimaryActorTick.bCanEverTick = true;
 }
 
 // Called when the game starts or when spawned
@@ -23,6 +23,7 @@ void ASettlement::BeginPlay()
 	{
 		SphereCollision->OnComponentBeginOverlap.AddDynamic(this, &ASettlement::HandleOverlap);
 	}
+	GetWorld()->GetTimerManager().SetTimer(_courierTimer, this, &ASettlement::SpawnCourier, 5.f, true);
 }
 
 // Called every frame
@@ -60,6 +61,37 @@ int ASettlement::GetOwnMaskId()
 	return OwnMaskId;
 }
 
+void ASettlement::SpawnCourier()
+{
+	if (!CourierClass) return;
+	FVector dest = GetRandomFriendLocation();
+	if (dest.Equals(FVector::ZeroVector)) return;
+	FActorSpawnParameters sp;
+	sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	AGGJ2026TestCharacter* C = GetWorld()->SpawnActor<AGGJ2026TestCharacter>(CourierClass, GetActorLocation() + FVector(0, 0, 100), FRotator::ZeroRotator, sp);
+	if (C)
+	{
+		C->SwitchMask(GetOwnMaskId());
+		C->MoveTo(dest);
+	}
+}
+
+FVector ASettlement::GetRandomFriendLocation()
+{
+	TArray<ASettlement*> Friends;
+	AGGJ2026TestGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGGJ2026TestGameMode>() : nullptr;
+	if (!GM) return FVector::ZeroVector;
+	int32 myId = GetOwnMaskId();
+	for (TActorIterator<ASettlement> It(GetWorld()); It; ++It)
+	{
+		ASettlement* Other = *It;
+		if (Other && Other != this && _cashRelations[myId * 4 + Other->GetOwnMaskId()] != -1)
+			Friends.Add(Other);
+	}
+	if (Friends.Num() == 0) return FVector::ZeroVector;
+	return Friends[FMath::RandRange(0, Friends.Num() - 1)]->GetActorLocation();
+}
+
 void ASettlement::RenderRays()
 {
 	AGGJ2026TestGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AGGJ2026TestGameMode>() : nullptr;
@@ -91,5 +123,6 @@ void ASettlement::RenderRays()
 			}
 		}
 	}
+	FMemory::Memcpy(_cashRelations, relations, sizeof(relations));
 }
 

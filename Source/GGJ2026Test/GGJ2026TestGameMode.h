@@ -21,6 +21,7 @@ struct FRelationMatrix
 		for (int32 i = 0; i < 16; ++i)
 			Relations[i] = FMath::RandRange(0, 2) - 1;
 	}
+
 	void OnPass(int32 From, int32 To)
 	{
 		if(From <= -1 || From >= 4) { return; }
@@ -29,7 +30,7 @@ struct FRelationMatrix
 		for (int32 i = 0; i < 4; ++i) {
 			if (i == From) { continue; }
 			if (i == To) {
-				At(i, From) += 1; 
+				At(To, From) += 1; 
 				continue;
 			}
 			
