@@ -8,6 +8,8 @@
 #include "EngineUtils.h"
 #include "DrawDebugHelpers.h"
 #include "TimerManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/StaticMeshComponent.h"
 
 // Sets default values
 ASettlement::ASettlement()
@@ -98,7 +100,8 @@ void ASettlement::RenderRays()
 	if (!GM) return;
 	int32 relations[16];
 	FMemory::Memcpy(relations, GM->Relations.Relations, sizeof(relations));
-	
+
+	int idx = 0;
 	for (TActorIterator<ASettlement> It(GetWorld()); It; ++It)
 	{
 		ASettlement* Other = *It;
@@ -106,21 +109,32 @@ void ASettlement::RenderRays()
 		if (Other && Other != this)
 		{
 			int actionRelation = relations[GetOwnMaskId() * 4 + Other->GetOwnMaskId()];
-			switch (actionRelation)
+			FVector Dir = (Other->GetActorLocation() - Start).GetSafeNormal();
+			
+			UStaticMeshComponent* relMesh = nullptr;
+			TArray<UStaticMeshComponent*> Meshes;
+			GetComponents<UStaticMeshComponent>(Meshes);
+			FName meshName(*FString::Printf(TEXT("relation%d"), idx));
+			for (UStaticMeshComponent* M : Meshes)
 			{
-				case 1:
-					DrawDebugLine(GetWorld(), Start, FMath::Lerp(Start, Other->GetActorLocation(), 0.25), FColor::Green, false, -1, 0, 9);
-					break;
-				case 0:
-					DrawDebugLine(GetWorld(), Start, FMath::Lerp(Start, Other->GetActorLocation(), 0.25), FColor::White, false, -1, 0, 9);
-					break;
-				case -1:
-					DrawDebugLine(GetWorld(), Start, FMath::Lerp(Start, Other->GetActorLocation(), 0.25), FColor::Red, false, -1, 0, 9);
-					break;
-				default:
-					DrawDebugLine(GetWorld(), Start, FMath::Lerp(Start, Other->GetActorLocation(), 0.25), FColor::Blue, false, -1, 0, 9);
-					break;
+				if (M->GetFName().IsEqual(meshName)) { relMesh = M; break; }
 			}
+			if (relMesh)
+			{
+				relMesh->SetWorldLocation(Start + Dir * 200.f);
+				relMesh->SetVisibility(true);
+				FLinearColor Col;
+				switch (actionRelation)
+				{
+					case 1:  Col = FLinearColor::Green; break;
+					case 0:  Col = FLinearColor::White; break;
+					case -1: Col = FLinearColor::Red; break;
+					default: Col = FLinearColor::Blue; break;
+				}
+				UMaterialInstanceDynamic* MI = relMesh->CreateDynamicMaterialInstance(0);
+				MI->SetVectorParameterValue(FName("Color"), Col);
+			}
+			++idx;
 		}
 	}
 	FMemory::Memcpy(_cashRelations, relations, sizeof(relations));

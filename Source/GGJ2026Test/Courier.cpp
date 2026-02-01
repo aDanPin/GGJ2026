@@ -1,4 +1,3 @@
-#pragma optimize("", off)
 #include "Courier.h"
 #include "AIController.h"
 
@@ -17,5 +16,3 @@ void ACourier::MoveTo(FVector WorldLocation)
 		AICtrl->MoveToLocation(WorldLocation, ArrivalRadius);
 	}
 }
-
-#pragma optimize("", on)
