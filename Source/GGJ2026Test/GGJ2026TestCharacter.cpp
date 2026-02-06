@@ -145,6 +145,8 @@ void AGGJ2026TestCharacter::SwitchMask(int Index)
 	OwnMaskId = Index;
 }
 
+// Dependency inversion principle breaking!!!
+// TODO: or move this logic to BP or initialize masks meshes in AGGJ2026TestCharacter::BeginPlay
 void AGGJ2026TestCharacter::FillMaskHolder()
 {
 	_maskMeshes.Empty();

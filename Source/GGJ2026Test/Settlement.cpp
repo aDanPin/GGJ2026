@@ -15,7 +15,6 @@ ASettlement::ASettlement()
 	PrimaryActorTick.bCanEverTick = true;
 }
 
-// Called when the game starts or when spawned
 void ASettlement::BeginPlay()
 {
 	Super::BeginPlay();
@@ -25,7 +24,6 @@ void ASettlement::BeginPlay()
 	}
 }
 
-// Called every frame
 void ASettlement::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -98,6 +96,8 @@ void ASettlement::RenderRays()
 			UStaticMeshComponent* relMesh = nullptr;
 			TArray<UStaticMeshComponent*> Meshes;
 			GetComponents<UStaticMeshComponent>(Meshes);
+			// Dependency inversion principle breaking!!!
+            // TODO: or move this logic to BP or initialize masks meshes in ASettlement::BeginPlay
 			FName meshName(*FString::Printf(TEXT("relation%d"), idx));
 			for (UStaticMeshComponent* M : Meshes)
 			{
